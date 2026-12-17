@@ -1,0 +1,20 @@
+{
+ "skill": "94bc71aa.141b809b",
+ "harness": "1.1",
+ "name": "Rainbow Dial",
+ "prompt": "A second widget that is solely the coloured spiral dial from the first version of my Fidget Shuffle widget (first commit of the fidget-widget repo), because its lines animated nicer: a dial that rotates a random number of degrees on each tap, and each spin draws a line of a different colour on the rim on top of the ones before, so the rim builds up a rainbow of colours. Skeuomorphic studio console look with a red record dot that shows when it responds to touch. Don't mention the biggest spin; even thicker lines. In the straight coloured line, no black separators between the colours. A triangle arrow in place of the pen dot, pointing along the way it turns. Remove the compass. A toggle to draw the same line but relative to the arrowhead, which stays fixed at 270 degrees. Toggling the fixed arrow should settle with a short turn, not spin and redraw a lot.",
+ "look": {
+  "level": 4,
+  "style": "Studio console dial",
+  "idea": "Tap the knob, the rim fills with rainbow",
+  "hero": "the metal dial itself, with rainbow sweeps painted on its rim",
+  "archetype": "board",
+  "palette": "dark studio console in both modes, gold for lit marks, a red record lamp, brushed metal knob, a rainbow of spin arcs on the rim",
+  "type": "rounded"
+ },
+ "hosts": [],
+ "location": false,
+ "settings": [],
+ "connector": null,
+ "updates": []
+}
