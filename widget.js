@@ -1,5 +1,5 @@
 // Fidget widget: 1 tactile tap toy at a time on a dark studio console. The shuffle key moves to the next one, the red record lamp blinks when a tap lands.
-// Eccentric: the dial spins a random angle, bubbles sometimes pop a neighbour, a switch sometimes drags another along, the shutter whirls a random amount and fires bursts, paint sometimes runs into a cell of the same number.
+// Eccentric: the dial spins a random angle and draws a tapering rainbow spiral, bubbles sometimes pop a neighbour, a switch sometimes drags another along, the shutter whirls a random amount and fires bursts, paint sometimes runs into a cell of the same number.
 const FULL = { maxWidth: "infinity", maxHeight: "infinity" };
 const system = ({ ground = { light: "#FFFFFF", dark: "#1F1F1F" }, well = { light: "#F4F4F4", dark: "#2C2C2C" }, ink = { light: "#1A1A1A", dark: "#EFEFEF" }, gray = { light: "#1A1A1AB3", dark: "#EFEFEFB3" }, accent = ink, muted = { light: "#1A1A1A9E", dark: "#EFEFEF8C" } } = {}) => {
   const t = (s, font, weight, o = {}) => Text(String(s), { font, weight, color: ink, lineLimit: 1, ...o }), pill = (label, color, { icon, font = 15, ...o }) => HStack({ spacing: 6, clip: "capsule", ...o }, icon ? Icon(icon, { font: 17, weight: "semibold", color }) : null, t(label, font, "semibold", { color, padding: { trailing: icon ? 4 : 0 } }));
@@ -19,7 +19,7 @@ const CAP = { linear: ["#F4F5F8", "#A7ADBA"], from: "topLeading", to: "bottomTra
 const BUBBLE = { linear: ["#D9F6FF", "#6CC6E8", "#2F86AD"], from: "topLeading", to: "bottomTrailing" };
 const LIT = { linear: ["#FFE7A3", "#FFC53D"], from: "top", to: "bottom" };
 const ROLL = 36, STEPS = 12, ARCS = 16;
-// Each dial spin paints its sweep on the rim in the next colour, over the ones before.
+// Each dial spin draws its sweep in the next colour on the outer edge, thickest. Older sweeps thin out and sink toward the centre: a spiral with no end.
 const RAINBOW = ["#FF4D3D", "#FF8A3D", "#FFD166", "#7BE07B", "#3DD6C6", "#4DA8FF", "#8A7CFF", "#E06CFF", "#FF5FA8"];
 const MODES = [
   { key: "b", name: "Bubble wrap", icon: "circles-four", unit: "popped" },
@@ -137,16 +137,26 @@ const shutter = (s, d) => Button({ action: "snap" }, ZStack({ width: d, height: 
   Circle({ fill: DROP, width: d - 4, height: d - 4, offset: { x: 0, y: 3 } }), Circle({ fill: METAL, width: d - 4, height: d - 4 }), Circle({ fill: "#0B0C11", width: d - 14, height: d - 14 }),
   Circle({ fill: LIT, width: d - 24, height: d - 24 }),
   Icon("aperture", { font: d > 120 ? 48 : 34, weight: "bold", color: "#4A3500", rotation: apOf(s), animation: { curve: "bouncy", value: apOf(s) }, effect: { value: s.shots } })));
-// The whole knob turns by its travel, so a spin of 300° sweeps round, not across.
-const dial = (s, d) => { const k = d - 24, deg = degOf(s);
-  return Button({ action: "turn" }, ZStack({ width: d, height: d, clip: "circle", label: "Dial at " + (deg % 360) + " degrees" },
-    Circle({ stroke: "#2A2F3D", lineWidth: 6, width: d - 6, height: d - 6 }),
-    (s.arcs || []).map((a, j, all) => Circle({ stroke: RAINBOW[a.k % RAINBOW.length], lineWidth: 6, lineCap: "butt", trim: [0, Math.min(a.len, 359) / 360], rotation: -90 + a.from,
-      width: d - 6, height: d - 6, id: "arc" + a.n, transition: j === all.length - 1 ? "opacity" : undefined })),
-    Circle({ fill: DROP, width: k, height: k, offset: { x: 0, y: 3 } }),
-    ZStack({ width: k, height: k, rotation: deg, animation: { curve: "bouncy", duration: 1.2, value: deg } },
-      Circle({ fill: METAL, width: k, height: k }), Circle({ fill: CAP, width: k * 0.62, height: k * 0.62 }),
-      Circle({ fill: REC, width: 10, height: 10, offset: { x: 0, y: -Math.round(k * 4) / 10 } })))); };
+// 1 sweep of the spiral: from angle `from` (clockwise from 12 o'clock) over `len` degrees, its radius going from r0 to r1 (shares of the frame).
+const sweep = (from, len, r0, r1) => { const n = Math.max(2, Math.ceil(len / 10)), d = [];
+  for (let i = 0; i <= n; i++) { const t = i / n, a = (from + len * t) * Math.PI / 180, r = r0 + (r1 - r0) * t;
+    d.push([i ? "L" : "M", Math.round((0.5 + r * Math.sin(a)) * 1e4) / 1e4, Math.round((0.5 - r * Math.cos(a)) * 1e4) / 1e4]); }
+  return d; };
+// No knob: the spiral is the dial. The newest sweep ends on the outer edge, thickest; each older one sits 1 step further in and thinner.
+// A red pen dot rides the edge and swings round by the spin.
+const dial = (s, d) => { const deg = degOf(s), big = d > 150, keep = big ? ARCS : 10, arcs = (s.arcs || []).slice(-keep);
+  const R = 0.5 - (big ? 8 : 5) / d, step = (R - 0.06) / keep, T = big ? 11 : 6.5, pen = big ? 16 : 11;
+  const rad = age => R - age * step;
+  return Button({ action: "turn" }, ZStack({ width: d, height: d, label: "Dial at " + (deg % 360) + " degrees, " + count(arcs.length, "turn") + " in the spiral" },
+    Circle({ stroke: "#2A2F3D", lineWidth: 1.5, width: 2 * R * d, height: 2 * R * d }),
+    Circle({ fill: "#2A2F3D", width: pen * 0.6, height: pen * 0.6 }),
+    arcs.map((a, j) => { const age = arcs.length - 1 - j;
+      return Path({ d: sweep(a.from, a.len, rad(age + 1), rad(age)), stroke: RAINBOW[a.k % RAINBOW.length], lineWidth: Math.max(1, Math.round(T * (1 - age / keep) * 10) / 10), lineCap: "round",
+        opacity: Math.max(0.45, 1 - age * 0.04), width: d, height: d, id: "arc" + a.n, transition: age === 0 ? "opacity" : undefined, animation: { curve: "smooth", value: deg } }); }),
+    ZStack({ width: d, height: d, rotation: deg, animation: { curve: "bouncy", duration: 1.2, value: deg } },
+      Circle({ fill: DROP, width: pen + 4, height: pen + 4, offset: { x: 0, y: -R * d + 1.5 } }),
+      Circle({ fill: REC, width: pen, height: pen, offset: { x: 0, y: -R * d } }),
+      Circle({ fill: "#FFFFFF", opacity: 0.7, width: pen * 0.3, height: pen * 0.3, offset: { x: -pen * 0.15, y: -R * d - pen * 0.15 } })))); };
 
 // A knob (shutter or dial) with its marks, laid out for the room.
 const knob = (ctx, m, w, h, inf) => {
@@ -186,7 +196,7 @@ widget = {
     snap(ctx) { const s = ctx.state, k = Math.random() < 0.2 ? rnd(2, 3) : 1;
       for (let x = 0; x < k; x++) { s.shots = s.shots >= ROLL ? 1 : s.shots + 1; s.tot.c++; }
       s.ap = apOf(s) + rnd(40, 320); tap(ctx); },
-    // The dial spins a random 15 to 345 degrees, always forward.
+    // The dial spins a random 15 to 345 degrees, always forward, and adds 1 sweep to the spiral.
     turn(ctx) { const s = ctx.state, spin = rnd(15, 345), from = degOf(s) % 360, n = (s.click || 0) + 1;
       s.arcs = [...(s.arcs || []), { from, len: spin, k: n - 1, n }].slice(-ARCS); s.deg = degOf(s) + spin; s.spin = spin; s.click = (s.click || 0) + 1; s.tot.d++; tap(ctx); },
     // A cell takes its paint, and 1 time in 3 the paint runs into a touching cell of the same number.
@@ -211,7 +221,6 @@ widget = {
       ? (done ? S.quiet("Next picture", "next", { done: 1 }, { icon: "palette" }) : S.quiet("Skip", "next", { done: 0 }))
       : S.quiet(["New sheet", "All off"][m], ["sheet", "off"][m], undefined, { hidden: !used }));
     const title = M.tag || M.name;
-    // In medium a small key starts again: a fresh sheet, or skip the picture.
     // In small and medium a key in the header starts again: a fresh sheet, the next picture, or skip this one. In small it shows only once a picture is done.
     const next = done ? S.round("palette", "Next picture", "next", { done: 1 }, { color: GOLD, background: "#2A2F3D", clip: "circle" }) : S.round("arrow-counter-clockwise", "Skip this picture", "next", { done: 0 });
     const again = m === 0 ? (f === "medium" ? S.round("arrow-counter-clockwise", "Start a fresh sheet", "sheet", undefined, { hidden: !used }) : null) : m === 4 ? next : null;

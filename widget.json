@@ -1,15 +1,15 @@
 {
- "skill": "94bc71aa.dc1650b6",
+ "skill": "94bc71aa.5d8cef25",
  "harness": "1.1",
  "name": "Fidget Shuffle",
- "prompt": "A simpler widget version of my haptic button / digital fidget board: one fidget at a time, with a shuffle button inside the widget to switch between them so I don't need separate widgets. Make it impressive within widget limits, like bubble wrap popping. With no sound, lean on visual design: skeuomorphic, punchy popping bubbles, other parts that bounce around, and a small indicator such as a red record dot that shows when it responds to touch. Make the behaviour more eccentric, for example the dial rotates a random number of degrees. Instead of the dial's yellow ring always starting at 0 degrees, each spin draws a line of a different colour on top, so the rim builds up a rainbow of colours. Add a colour by numbers view: you tap cells in the widget and they get coloured in.",
+ "prompt": "A simpler widget version of my haptic button / digital fidget board: one fidget at a time, with a shuffle button inside the widget to switch between them so I don't need separate widgets. Make it impressive within widget limits, like bubble wrap popping. With no sound, lean on visual design: skeuomorphic, punchy popping bubbles, other parts that bounce around, and a small indicator such as a red record dot that shows when it responds to touch. Make the behaviour more eccentric, for example the dial rotates a random number of degrees. Instead of the dial's yellow ring always starting at 0 degrees, each spin draws a line of a different colour on top, so the rim builds up a rainbow of colours. The dial's lines taper: the latest turn is thickest on the outer edge, and with each click older turns get thinner and are drawn slowly into the centre, so a never-ending spiral forms. Add a colour by numbers view: you tap cells in the widget and they get coloured in.",
  "look": {
   "level": 4,
   "style": "Studio console",
   "idea": "One tactile tap toy, shuffle for the next",
-  "hero": "the fidget itself fills the widget: glossy bubbles, lit switches, metal shutter or dial, a picture to colour in",
+  "hero": "the fidget itself fills the widget: glossy bubbles, lit switches, metal shutter, a rainbow spiral dial, a picture to colour in",
   "archetype": "board",
-  "palette": "dark studio console in both modes, gold for lit and on, a red record lamp, brushed metal and glossy aqua plastic, a rainbow of spin arcs on the dial's rim",
+  "palette": "dark studio console in both modes, gold for lit and on, a red record lamp, brushed metal and glossy aqua plastic, a tapering rainbow spiral of spin arcs on the dial",
   "type": "rounded"
  },
  "hosts": [],
